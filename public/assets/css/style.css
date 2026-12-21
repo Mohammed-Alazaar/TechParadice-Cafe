@@ -222,3 +222,16 @@ details p { margin-top: 12px; color: var(--muted); }
 
 /* Hidden field that only spam bots fill in */
 .hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;opacity:0}
+
+/* Demo notice */
+.demo-dialog { width: min(560px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; }
+.demo-login { margin: 0; display: grid; gap: 10px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.demo-login div { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.demo-login dt { color: var(--muted); font-size: 14px; }
+.demo-login dd { margin: 0; }
+.demo-login code { font: 500 15px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; user-select: all; overflow-wrap: anywhere; }
+.demo-tab { position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 55; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px 12px 6px; border: 0; border-radius: 0 14px 14px 0; background: var(--accent); color: var(--accent-ink); font: 500 13px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; box-shadow: 0 6px 20px rgba(31,25,21,.18); transition: padding .2s, background .2s; }
+.demo-tab span { writing-mode: vertical-rl; transform: rotate(180deg); }
+.demo-tab:hover, .demo-tab:focus-visible { background: #8C4622; padding-left: 10px; }
+.demo-tab[hidden] { display: none; }
+@media (max-width: 640px) { .demo-tab { padding: 10px 6px 8px 4px; font-size: 11px; } .demo-dialog .body { padding: 22px; gap: 14px; } .demo-dialog h2 { font-size: 26px !important; } }

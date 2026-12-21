@@ -297,6 +297,43 @@
     const sel = $('#book-what'); if (sel) sel.innerHTML = ['Table reservation', 'Private event', 'Catering order', ...store.get('events').map((e) => e.title)].map((x) => `<option>${esc(x)}</option>`).join('');
   }
 
+  /* ---------- Demo notice ----------
+     Opens once on the first visit. After that a small "Demo" tab on the
+     screen edge reopens it, on every page. */
+  function demoNotice() {
+    const KEY = 'cafe-demo-seen';
+    const seen = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
+    const mark = () => { try { localStorage.setItem(KEY, '1'); } catch { /* private mode */ } };
+    const dlg = document.createElement('dialog');
+    dlg.className = 'demo-dialog'; dlg.setAttribute('aria-labelledby', 'demo-title');
+    dlg.innerHTML = `<div class="body">
+      <span class="eyebrow">Demo site</span>
+      <h2 id="demo-title" style="font-size:32px">Welcome! This is a live demo.</h2>
+      <p class="muted">You’re looking at a sample café website. Browse the menu and try ordering. Orders placed here are not real, so nothing is prepared or charged.</p>
+      <p class="muted">Want to see the other side? Sign in to the staff dashboard, where the café manages its orders, menu, opening hours and more.</p>
+      <dl class="demo-login">
+        <div><dt>Email</dt><dd><code>staff@paradicecafe.com</code></dd></div>
+        <div><dt>Password</dt><dd><code>12341234</code></dd></div>
+      </dl>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn primary" href="/admin/">Open the staff dashboard</a>
+        <button class="btn" type="button" data-close>Keep browsing</button>
+      </div>
+      <p class="muted" style="font-size:13px">You can reopen this anytime from the Demo tab on the edge of the screen.</p>
+    </div>`;
+    const tab = document.createElement('button');
+    tab.type = 'button'; tab.className = 'demo-tab';
+    tab.setAttribute('aria-label', 'About this demo and the staff dashboard login');
+    tab.innerHTML = '<span>Demo</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+    document.body.append(dlg, tab);
+    const open = () => { tab.hidden = true; if (!dlg.open) dlg.showModal(); };
+    dlg.addEventListener('close', () => { mark(); tab.hidden = false; });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
+    tab.addEventListener('click', open);
+    if (seen()) tab.hidden = false; else open();
+  }
+  demoNotice();
+
   Cafe.ready.then(() => {
     applySettings(); renderCart(); renderFeatured(); renderMenu(); renderOrder(); renderAccount(); renderEvents();
     window.addEventListener('cafe:change', () => { applySettings(); renderFeatured(); });
