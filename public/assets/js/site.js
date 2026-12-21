@@ -330,7 +330,10 @@
     dlg.addEventListener('close', () => { mark(); tab.hidden = false; });
     dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
     tab.addEventListener('click', open);
-    if (seen()) tab.hidden = false; else open();
+    // Website previews (e.g. on techparadice.com) load the page with
+    // ?screenshot=1. Show the page as if "Keep browsing" was clicked.
+    const screenshot = new URLSearchParams(location.search).get('screenshot') === '1';
+    if (seen() || screenshot) tab.hidden = false; else open();
   }
   demoNotice();
 
