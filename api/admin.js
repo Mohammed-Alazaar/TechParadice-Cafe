@@ -14,7 +14,7 @@
  * DELETE /api/admin?r=staff&id=…
  * PATCH  /api/admin?r=password           { current, password }   change your own password */
 import crypto from 'node:crypto';
-import { route, send, fail, text, email, password, hash, checkHash, startSession, endSession, readSession, guardAttempts, noteFailure, clearFailures } from '../lib/http.js';
+import { route, send, fail, text, email, password, hash, checkSecret, checkHash, startSession, endSession, readSession, guardAttempts, noteFailure, clearFailures } from '../lib/http.js';
 import { getKV, getMenu, getEvents, setKV, menuWrites, eventWrites, promoWrites, migrate } from '../lib/content.js';
 import { orderRow } from '../lib/orders.js';
 import { q, tx } from '../lib/db.js';
@@ -71,6 +71,7 @@ export default route(async (req, res) => {
     const expected = process.env.SETUP_TOKEN;
     if (!expected) fail(403, 'Add SETUP_TOKEN to your environment variables first');
     if (!safeEqual(text(req.body.token, 200), expected)) fail(403, 'The setup code is wrong');
+    checkSecret();
     await migrate();
     const [{ n }] = await q('select count(*)::int as n from staff');
     if (n > 0) fail(409, 'Setup is already done. Please sign in.');
@@ -81,6 +82,7 @@ export default route(async (req, res) => {
   }
 
   if (req.method === 'POST' && r === 'login') {
+    checkSecret();
     const mail = email(req.body.email);
     const key = 'staff:' + mail;
     await guardAttempts(key);
