@@ -101,7 +101,7 @@ PAGES["index.html"] = (f"{NAME} · Specialty coffee and fresh bakes", "Specialty
       <span class="muted" style="font-size:15px">Double espresso, steamed milk and our house caramel.</span>
       <a class="link" href="menu.html" style="margin-top:12px">Order now</a>
     </div>
-    <div class="hero-cup pic arch lift">{LATTE}</div>
+    <div class="hero-cup pic arch lift"><img src="assets/img/coffee-beans.jpg" alt="Roasted coffee beans falling onto a pile of beans" width="1086" height="1448" fetchpriority="high"></div>
     <div class="hero-side right">
       <span class="eyebrow">Open today</span>
       <span class="big" data-today>07:00 – 19:00</span>

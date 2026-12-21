@@ -48,15 +48,15 @@
       { id: 'pour-over', cat: 'Coffee', name: 'Pour-over', price: 5, desc: 'Single-origin beans, brewed by hand to order.', tags: ['Rotating origin'], img: 'pour-over', featured: false, available: true, options: '' },
       { id: 'cold-brew', cat: 'Coffee', name: 'Cold Brew', price: 5, desc: 'Steeped for 18 hours. Smooth, low in acid.', tags: ['Vegan'], img: 'cold-brew', featured: true, available: true, options: 'milk,size' },
       { id: 'matcha-latte', cat: 'Tea', name: 'Matcha Latte', price: 5.5, desc: 'Ceremonial matcha whisked with milk.', tags: [], img: 'matcha', featured: false, available: true, options: 'milk,size' },
-      { id: 'chai-latte', cat: 'Tea', name: 'Chai Latte', price: 5, desc: 'House-spiced chai with steamed milk.', tags: [], img: '', featured: false, available: true, options: 'milk,size' },
-      { id: 'loose-leaf', cat: 'Tea', name: 'Loose-leaf Tea', price: 4, desc: 'Ask for this week’s green, black and herbal teas.', tags: ['Vegan'], img: '', featured: false, available: true, options: '' },
+      { id: 'chai-latte', cat: 'Tea', name: 'Chai Latte', price: 5, desc: 'House-spiced chai with steamed milk.', tags: [], img: 'chai-latte', featured: false, available: true, options: 'milk,size' },
+      { id: 'loose-leaf', cat: 'Tea', name: 'Loose-leaf Tea', price: 4, desc: 'Ask for this week’s green, black and herbal teas.', tags: ['Vegan'], img: 'loose-leaf', featured: false, available: true, options: '' },
       { id: 'croissant', cat: 'Food', name: 'Butter Croissant', price: 3.5, desc: 'Laminated by hand and baked every morning.', tags: ['Baked today'], img: 'croissant', featured: true, available: true, options: '' },
       { id: 'avocado-toast', cat: 'Food', name: 'Avocado Toast', price: 9, desc: 'Sourdough, smashed avocado, chili and lemon.', tags: ['Vegan'], img: 'avocado-toast', featured: false, available: true, options: '' },
-      { id: 'brunch-plate', cat: 'Food', name: 'Brunch Plate', price: 13, desc: 'Eggs your way, greens, toast and house jam.', tags: ['Until 2 PM'], img: '', featured: false, available: true, options: '' },
-      { id: 'banana-bread', cat: 'Food', name: 'Banana Bread', price: 4, desc: 'A warm slice with salted butter.', tags: ['Contains nuts'], img: '', featured: false, available: true, options: '' },
+      { id: 'brunch-plate', cat: 'Food', name: 'Brunch Plate', price: 13, desc: 'Eggs your way, greens, toast and house jam.', tags: ['Until 2 PM'], img: 'brunch-plate', featured: false, available: true, options: '' },
+      { id: 'banana-bread', cat: 'Food', name: 'Banana Bread', price: 4, desc: 'A warm slice with salted butter.', tags: ['Contains nuts'], img: 'banana-bread', featured: false, available: true, options: '' },
       { id: 'cinnamon-roll', cat: 'Sweets', name: 'Cinnamon Roll', price: 4.5, desc: 'Soft and sticky, with cream cheese icing.', tags: ['Baked today'], img: 'cinnamon-roll', featured: false, available: true, options: '' },
       { id: 'basque-cheesecake', cat: 'Sweets', name: 'Basque Cheesecake', price: 6, desc: 'Burnt top, creamy centre.', tags: ['Gluten-free'], img: 'cheesecake', featured: false, available: true, options: '' },
-      { id: 'cookie', cat: 'Sweets', name: 'Chocolate Cookie', price: 3, desc: 'Dark chocolate chunks and sea salt.', tags: [], img: '', featured: false, available: true, options: '' }
+      { id: 'cookie', cat: 'Sweets', name: 'Chocolate Cookie', price: 3, desc: 'Dark chocolate chunks and sea salt.', tags: [], img: 'cookie', featured: false, available: true, options: '' }
     ],
     options: {
       milk: { label: 'Milk', choices: [['Whole', 0], ['Oat', 0.6], ['Almond', 0.6], ['Lactose-free', 0.4]] },
