@@ -37,14 +37,69 @@
   function go(tab) {
     current = views[tab] && can(tab) ? tab : 'overview';
     $$('[data-tab]').forEach((a) => a.classList.toggle('on', a.dataset.tab === current));
+    $('#more')?.classList.toggle('on', !QUICK.some(([t]) => t === current));
+    closeNav();
     views[current]();
-    main.focus?.();
+    if (mobile.matches) window.scrollTo(0, 0);
+    main.focus?.({ preventScroll: true });
   }
+
+  /* ---------- Phone and tablet: bottom tab bar + slide-in menu ---------- */
+  const mobile = matchMedia('(max-width: 900px)');
+  const ICON = {
+    overview: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+    orders: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    menu: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M11 3v3"/>',
+    messages: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>',
+    more: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  };
+  const svg = (k) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[k]}</svg>`;
+  const QUICK = [['overview', 'Today'], ['orders', 'Orders'], ['menu', 'Menu'], ['messages', 'Inbox']];
+  function buildTabbar() {
+    $('#tabbar').innerHTML = QUICK.filter(([t]) => can(t)).map(([t, l]) => `<a href="#${t}" data-tab="${t}">${svg(t)}<span>${l}</span>${t === 'orders' ? '<i class="dot" id="tb-new"></i>' : t === 'messages' ? '<i class="dot" id="tb-msg"></i>' : ''}</a>`).join('')
+      + `<button type="button" id="more" aria-controls="side" aria-expanded="false">${svg('more')}<span>More</span></button>`;
+    $('#more').addEventListener('click', openNav);
+  }
+  function openNav() {
+    $('#app').classList.add('nav-open'); $('#scrim').hidden = false;
+    $('#more')?.setAttribute('aria-expanded', 'true');
+    $('#side-close').focus();
+  }
+  function closeNav() {
+    if (!$('#app').classList.contains('nav-open')) return;
+    $('#app').classList.remove('nav-open'); $('#scrim').hidden = true;
+    $('#more')?.setAttribute('aria-expanded', 'false');
+  }
+  $('#side-close').addEventListener('click', closeNav);
+  $('#scrim').addEventListener('click', closeNav);
+  $('#side nav').addEventListener('click', (e) => { if (e.target.closest('a')) closeNav(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNav(); });
+  mobile.addEventListener('change', closeNav);
+
+  /* On small screens tables turn into stacked cards: each cell gets its column name as a label. */
+  function labelTables() {
+    $$('table', main).forEach((t) => {
+      const heads = $$('thead th', t).map((th) => th.textContent.trim());
+      if (!heads.length) return;
+      t.classList.add('stack');
+      $$('tbody tr', t).forEach((tr) => [...tr.children].forEach((td, i) => {
+        td.dataset.label = heads[i] || '';
+        if (td.childNodes.length > 1 && !td.querySelector(':scope > .cell')) { const d = document.createElement('div'); d.className = 'cell'; d.append(...td.childNodes); td.append(d); }
+        if (td.querySelector(':scope > input[type="checkbox"]')) td.classList.add('tick');
+      }));
+    });
+  }
+  /* A tap anywhere on a stacked checkbox row ticks the box. */
+  main.addEventListener('click', (e) => {
+    const td = e.target.closest('td.tick');
+    if (td && e.target === td) { const c = td.querySelector('input[type="checkbox"]'); if (!c.disabled) { c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); } }
+  });
   window.addEventListener('hashchange', () => go(location.hash.slice(1)));
   async function boot() {
     try { await A.loadAll(); } catch (err) { if (err.status === 401) { location.reload(); return; } toast(err.message); }
     $('#login').hidden = true; $('#setup').hidden = true; $('#app').hidden = false;
     $$('[data-roles]').forEach((a) => { a.hidden = !a.dataset.roles.split(' ').includes(ME.role); });
+    buildTabbar();
     $('#who').textContent = `${ME.name} · ${ME.role}`;
     $$('[data-set="name"]').forEach((e) => (e.textContent = store.get('settings').name));
     const tog = $('#open-toggle'); tog.checked = store.get('settings').orderingOpen;
@@ -76,8 +131,10 @@
   function badges() {
     const n = store.get('orders').filter((o) => o.status === 'New').length;
     $('#badge-new').textContent = n || '';
+    if ($('#tb-new')) $('#tb-new').textContent = n || '';
     const m = store.get('messages').filter((o) => o.status === 'New').length;
     $('#badge-msg').textContent = m || '';
+    if ($('#tb-msg')) $('#tb-msg').textContent = m || '';
   }
   let lastCount = store.get('orders').length;
   window.addEventListener('cafe:change', () => {
@@ -137,12 +194,16 @@
 
   /* ---------- Live orders ---------- */
   const NEXT = { New: 'Preparing', Preparing: 'Ready', Ready: 'Collected' };
+  let orderCol = 'New';
   views.orders = () => {
     const orders = store.get('orders');
     const cols = ['New', 'Preparing', 'Ready', 'Collected'];
-    main.innerHTML = top('Live orders', 'New orders ring a chime. Move each ticket along as you go.') + `<div class="kanban">${cols.map((c) => {
-      const list = orders.filter((o) => o.status === c && (c !== 'Collected' || isToday(o.createdAt)));
-      return `<div class="col"><h3><span>${c}</span><span>${list.length}</span></h3>${list.map((o) => `
+    const listOf = (c) => orders.filter((o) => o.status === c && (c !== 'Collected' || isToday(o.createdAt)));
+    main.innerHTML = top('Live orders', 'New orders ring a chime. Move each ticket along as you go.')
+      + `<div class="seg" role="tablist" aria-label="Order status">${cols.map((c) => `<button type="button" role="tab" data-col="${c}" aria-selected="${c === orderCol}">${c === 'Collected' ? 'Done' : c}<b>${listOf(c).length}</b></button>`).join('')}</div>`
+      + `<div class="kanban" data-show="${orderCol}">${cols.map((c) => {
+      const list = listOf(c);
+      return `<div class="col" data-col="${c}"><h3><span>${c}</span><span>${list.length}</span></h3>${list.map((o) => `
         <div class="ticket ${c === 'New' ? 'new' : ''}">
           <div class="meta"><span>#${o.id} · ${fmtTime(o.createdAt)}</span><span>${esc(o.type)}${o.table ? ' · T' + esc(o.table) : ''}</span></div>
           <div style="font-weight:600;margin-top:6px">${esc(o.customer.name)} <span class="muted" style="font-weight:400">· ${esc(o.time)}</span></div>
@@ -152,6 +213,10 @@
           <div class="acts">${NEXT[c] ? `<button class="btn small primary" data-move="${o.id}" data-to="${NEXT[c]}">${c === 'New' ? 'Start' : c === 'Preparing' ? 'Mark ready' : 'Collected'}</button>` : ''}${c === 'New' ? `<button class="btn small" data-move="${o.id}" data-to="Cancelled">Cancel</button>` : ''}<button class="btn small" data-print="${o.id}">Print</button></div>
         </div>`).join('') || '<p class="empty">Nothing here.</p>'}</div>`;
     }).join('')}</div>`;
+    $$('.seg [data-col]').forEach((b) => b.addEventListener('click', () => {
+      orderCol = b.dataset.col; $('.kanban').dataset.show = orderCol;
+      $$('.seg [data-col]').forEach((x) => x.setAttribute('aria-selected', x === b));
+    }));
   };
   main.addEventListener('click', (e) => {
     const b = e.target.closest('[data-move]');
@@ -164,7 +229,7 @@
   views.menu = () => {
     const menu = store.get('menu'); const cats = store.get('categories');
     main.innerHTML = top('Menu', 'Changes show on the website straight away.', '<button class="btn small" id="add-cat" type="button">Add category</button><button class="btn small primary" id="add-item" type="button">Add item</button>') + `
-      <div class="panel tbl-wrap"><table>
+      <div class="panel tbl-wrap"><table class="wide">
         <thead><tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Description</th><th>Tags</th><th>Photo file</th><th>Options</th><th>Featured</th><th>In stock</th><th></th></tr></thead>
         <tbody>${menu.map((m, i) => `<tr data-i="${i}">
           <td><div class="thumb" style="${m.img ? `background-image:url('${img(m.img)}')` : ''}"></div></td>
@@ -194,7 +259,7 @@
   /* ---------- Hours ---------- */
   views.hours = () => {
     const hours = store.get('hours');
-    main.innerHTML = top('Hours', 'Shown on every page, and used for pickup times.') + `<div class="panel" style="max-width:640px"><table><tbody>${hours.map((h, i) => `<tr data-i="${i}"><td style="font-weight:500">${h.day}</td><td><input data-f="open" type="time" value="${h.open}" aria-label="${h.day} opens"></td><td><input data-f="close" type="time" value="${h.close}" aria-label="${h.day} closes"></td><td><label class="check"><input data-f="closed" type="checkbox" ${h.closed ? 'checked' : ''}> Closed</label></td></tr>`).join('')}</tbody></table></div>`;
+    main.innerHTML = top('Hours', 'Shown on every page, and used for pickup times.') + `<div class="panel" style="max-width:640px"><table class="hours-tbl"><tbody>${hours.map((h, i) => `<tr data-i="${i}"><td style="font-weight:500">${h.day}</td><td><input data-f="open" type="time" value="${h.open}" aria-label="${h.day} opens"></td><td><input data-f="close" type="time" value="${h.close}" aria-label="${h.day} closes"></td><td><label class="check"><input data-f="closed" type="checkbox" ${h.closed ? 'checked' : ''}> Closed</label></td></tr>`).join('')}</tbody></table></div>`;
     main.querySelector('tbody').addEventListener('change', (e) => { const i = +e.target.closest('tr').dataset.i; const l = store.get('hours'); l[i][e.target.dataset.f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; save('hours', l, 'Hours saved'); });
   };
 
@@ -235,9 +300,9 @@
   views.bookings = () => {
     const bs = store.get('bookings'); const evs = store.get('events');
     main.innerHTML = top('Bookings & events', 'Table reservations, private events and catering requests.') + `
-      <div class="panel tbl-wrap">${bs.length ? `<table><thead><tr><th>Request</th><th>Date</th><th>Time</th><th>People</th><th>Name</th><th>Contact</th><th>Notes</th><th>Status</th></tr></thead><tbody>${bs.map((b, i) => `<tr data-i="${i}"><td>${esc(b.what)}</td><td>${esc(b.date)}</td><td>${esc(b.time)}</td><td>${esc(b.people)}</td><td>${esc(b.name)}</td><td>${esc(b.email)}<br><span class="muted">${esc(b.phone)}</span></td><td class="muted">${esc(b.notes)}</td><td><select data-bs aria-label="Status">${['New', 'Confirmed', 'Declined', 'Done'].map((s) => `<option ${s === b.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>` : '<p class="empty">No booking requests yet.</p>'}</div>
+      <div class="panel tbl-wrap">${bs.length ? `<table class="wide"><thead><tr><th>Request</th><th>Date</th><th>Time</th><th>People</th><th>Name</th><th>Contact</th><th>Notes</th><th>Status</th></tr></thead><tbody>${bs.map((b, i) => `<tr data-i="${i}"><td>${esc(b.what)}</td><td>${esc(b.date)}</td><td>${esc(b.time)}</td><td>${esc(b.people)}</td><td>${esc(b.name)}</td><td>${esc(b.email)}<br><span class="muted">${esc(b.phone)}</span></td><td class="muted">${esc(b.notes)}</td><td><select data-bs aria-label="Status">${['New', 'Confirmed', 'Declined', 'Done'].map((s) => `<option ${s === b.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>` : '<p class="empty">No booking requests yet.</p>'}</div>
       <div class="top" style="margin-top:40px"><h2 style="font-size:30px">Events on the website</h2><button class="btn small primary" id="add-ev" type="button">Add event</button></div>
-      <div class="panel tbl-wrap"><table><thead><tr><th>Title</th><th>Date</th><th>Time</th><th>Description</th><th>Seats</th><th></th></tr></thead><tbody id="evs">${evs.map((ev, i) => `<tr data-i="${i}"><td><input data-f="title" value="${esc(ev.title)}" aria-label="Title"></td><td><input data-f="date" value="${esc(ev.date)}" aria-label="Date" style="width:130px"></td><td><input data-f="time" value="${esc(ev.time)}" aria-label="Time" style="width:90px"></td><td><input data-f="desc" value="${esc(ev.desc)}" aria-label="Description" style="min-width:260px"></td><td><input data-f="seats" type="number" value="${esc(ev.seats)}" aria-label="Seats" style="width:80px"></td><td><button class="btn small" data-dele="${i}" type="button">Delete</button></td></tr>`).join('')}</tbody></table></div>`;
+      <div class="panel tbl-wrap"><table class="wide"><thead><tr><th>Title</th><th>Date</th><th>Time</th><th>Description</th><th>Seats</th><th></th></tr></thead><tbody id="evs">${evs.map((ev, i) => `<tr data-i="${i}"><td><input data-f="title" value="${esc(ev.title)}" aria-label="Title"></td><td><input data-f="date" value="${esc(ev.date)}" aria-label="Date" style="width:130px"></td><td><input data-f="time" value="${esc(ev.time)}" aria-label="Time" style="width:90px"></td><td><input data-f="desc" value="${esc(ev.desc)}" aria-label="Description" style="min-width:260px"></td><td><input data-f="seats" type="number" value="${esc(ev.seats)}" aria-label="Seats" style="width:80px"></td><td><button class="btn small" data-dele="${i}" type="button">Delete</button></td></tr>`).join('')}</tbody></table></div>`;
     main.querySelectorAll('[data-bs]').forEach((s) => s.addEventListener('change', () => { const b = store.get('bookings')[+s.closest('tr').dataset.i]; A.setStatus('booking', b.id, s.value).then(() => toast('Updated')).catch((err) => toast(err.message)); }));
     $('#evs').addEventListener('change', (e) => { const l = store.get('events'); l[+e.target.closest('tr').dataset.i][e.target.dataset.f] = e.target.value; save('events', l); });
     $$('[data-dele]').forEach((b) => b.addEventListener('click', () => { const l = store.get('events'); l.splice(+b.dataset.dele, 1); save('events', l, 'Deleted'); views.bookings(); }));
@@ -247,7 +312,7 @@
   /* ---------- Messages ---------- */
   views.messages = () => {
     const ms = store.get('messages');
-    main.innerHTML = top('Messages', 'From the contact form and job applications.') + (ms.length ? ms.map((m, i) => `<div class="panel" style="margin-bottom:12px;${m.status === 'New' ? 'border-color:var(--accent)' : ''}"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><strong>${esc(m.name)}</strong> <span class="muted">· ${esc(m.email)} · ${esc(m.topic || m.kind)}</span></div><span class="muted" style="font-size:13px">${fmtDate(m.at)} ${fmtTime(m.at)}</span></div><p style="margin:12px 0 16px">${esc(m.message)}</p><div style="display:flex;gap:8px"><a class="btn small primary" href="mailto:${esc(m.email)}">Reply by email</a>${m.status === 'New' ? `<button class="btn small" data-read="${i}" type="button">Mark as read</button>` : '<span class="pill">Read</span>'}</div></div>`).join('') : '<div class="panel"><p class="empty">No messages yet.</p></div>');
+    main.innerHTML = top('Messages', 'From the contact form and job applications.') + (ms.length ? ms.map((m, i) => `<div class="panel" style="margin-bottom:12px;${m.status === 'New' ? 'border-color:var(--accent)' : ''}"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><strong>${esc(m.name)}</strong> <span class="muted">· ${esc(m.email)} · ${esc(m.topic || m.kind)}</span></div><span class="muted" style="font-size:13px">${fmtDate(m.at)} ${fmtTime(m.at)}</span></div><p style="margin:12px 0 16px">${esc(m.message)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn small primary" href="mailto:${esc(m.email)}">Reply by email</a>${m.status === 'New' ? `<button class="btn small" data-read="${i}" type="button">Mark as read</button>` : '<span class="pill">Read</span>'}</div></div>`).join('') : '<div class="panel"><p class="empty">No messages yet.</p></div>');
     $$('[data-read]').forEach((b) => b.addEventListener('click', () => { const m = store.get('messages')[+b.dataset.read]; A.setStatus('message', m.id, 'Read').then(() => views.messages()).catch((err) => toast(err.message)); }));
   };
 
@@ -323,6 +388,8 @@
     $('#pw-form').addEventListener('submit', (e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); A.changePassword(f).then(() => { toast('Password changed'); e.target.reset(); }).catch((err) => toast(err.message)); });
     $('#reset').addEventListener('click', () => { if (confirm('Reset all data?')) { store.reset(); Cafe.ls.removeItem('cafe-cart'); toast('Reset'); go('overview'); } });
   };
+
+  Object.keys(views).forEach((k) => { const render = views[k]; views[k] = () => { render(); labelTables(); }; });
 
   Cafe.ready.then(async () => {
     if (!Cafe.live) $('#demo-hint').hidden = false;
