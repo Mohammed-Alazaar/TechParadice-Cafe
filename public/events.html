@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Events & catering · Paradice Café</title>
+<meta name="description" content="Coffee classes, private events, table reservations and catering.">
+<meta property="og:title" content="Events & catering · Paradice Café"><meta property="og:description" content="Coffee classes, private events, table reservations and catering."><meta property="og:image" content="assets/img/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231F1915'/%3E%3Cpath d='M16 23c-5-3.4-6-7.6-3.6-9.4 1.7-1.3 3.4-.3 3.6 1.5.2-1.8 1.9-2.8 3.6-1.5 2.4 1.8 1.4 6-3.6 9.4z' fill='%23F3E3CC'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="events">
+<a class="skip" href="#main">Skip to content</a>
+<div class="announce"><span class="dot"></span><span data-status>Open now</span> · <span data-set="announcement">Order ahead and skip the line</span></div>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-set="name">Paradice Café</a>
+    <nav class="nav" aria-label="Main"><a href="menu.html">Menu</a><a href="order.html">Order</a><a href="visit.html">Visit</a><a href="story.html">Our story</a><a href="events.html" aria-current="page">Events</a><a href="contact.html">Contact</a></nav>
+    <div class="header-actions">
+      <a class="btn small order-cta" href="order.html">Order ahead</a>
+      <a class="cart-btn" href="account.html" aria-label="Your account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <button class="cart-btn" type="button" aria-label="Open your order"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count">0</span></button>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile"><a href="menu.html">Menu</a><a href="order.html">Order</a><a href="visit.html">Visit</a><a href="story.html">Our story</a><a href="events.html" aria-current="page">Events</a><a href="contact.html">Contact</a><a href="account.html">Account</a></nav>
+</header>
+<main id="main">
+
+<section class="page-hero"><div class="wrap"><p class="eyebrow">Events & catering</p><h1 style="margin-top:20px">Gather <em class="accent">here.</em></h1><p class="lead">Classes, tastings and private hire. We also cater offices and celebrations nearby.</p></div></section>
+<section style="padding-bottom:96px"><div class="wrap"><div class="grid" id="events-list"></div></div></section>
+<section class="rule section" id="book"><div class="wrap split" style="align-items:start">
+  <div class="stack"><p class="eyebrow">Book</p><h2>Reserve a table, an event or catering.</h2><p class="lead">Tell us what you need. We reply within one working day.</p><div class="pic round alt1" role="img" aria-label="Our team" style="background-image:url('assets/img/barista.jpg');aspect-ratio:4/3;margin-top:32px"></div></div>
+  <form class="form card" data-save="bookings" data-thanks="Request sent. We’ll confirm soon.">
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div><label for="book-what">What would you like?</label><select id="book-what" name="what"></select></div>
+    <div class="two"><div><label for="b-date">Date</label><input id="b-date" name="date" type="date" required></div><div><label for="b-time">Time</label><input id="b-time" name="time" type="time" required></div></div>
+    <div class="two"><div><label for="b-people">People</label><input id="b-people" name="people" type="number" min="1" value="2" required></div><div><label for="b-phone">Phone</label><input id="b-phone" name="phone" type="tel" required></div></div>
+    <div class="two"><div><label for="b-name">Name</label><input id="b-name" name="name" required></div><div><label for="b-email">Email</label><input id="b-email" name="email" type="email" required></div></div>
+    <div><label for="b-notes">Anything else?</label><textarea id="b-notes" name="notes"></textarea></div>
+    <button class="btn primary" type="submit">Send request</button>
+    <p class="notice">Thanks. Your request is in and we’ll confirm by email.</p>
+  </form>
+</div></section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><a class="brand" href="index.html" data-set="name">Paradice Café</a><p class="muted" style="margin-top:12px;max-width:320px" data-set="tagline">Specialty coffee, fresh bakes and a warm place to land.</p></div>
+      <div><h4>Visit</h4><ul><li><a href="menu.html">Menu</a></li><li><a href="order.html">Order online</a></li><li><a href="visit.html">Hours &amp; location</a></li><li><a href="account.html">Rewards</a></li></ul></div>
+      <div><h4>Cafe</h4><ul><li><a href="story.html">Our story</a></li><li><a href="events.html">Events &amp; catering</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="careers.html">Careers</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="contact.html">Contact</a></li><li><a href="faq.html">FAQ</a></li><li><a href="legal.html#allergens">Allergens</a></li><li><a href="legal.html">Privacy &amp; terms</a></li></ul></div>
+    </div>
+    <div class="foot-bottom"><span>© 2026 <span data-set="name">Paradice Café</span> · <span data-set="address">[STREET ADDRESS]</span>, <span data-set="city">[CITY]</span></span><span><a href="#" data-ig>Instagram</a> · <a href="admin/index.html">Staff login</a></span></div>
+  </div>
+</footer>
+<div class="drawer-bg" data-close-drawer></div>
+<aside class="drawer" aria-label="Your order">
+  <header><h3>Your order</h3><button class="x" type="button" data-close-drawer aria-label="Close">×</button></header>
+  <div class="items" id="drawer-items"></div>
+  <footer><div class="totals"><div class="grand" style="border:0;margin:0;padding:0 0 16px"><span>Subtotal</span><span id="drawer-total"></span></div></div><a class="btn primary block" id="drawer-checkout" href="order.html">Checkout</a></footer>
+</aside>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

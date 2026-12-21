@@ -161,6 +161,7 @@ PAGES["order.html"] = (f"Order ahead · {NAME}", "Order coffee and food ahead fo
  <div id="order-form-wrap">
   <p class="notice" id="co-paused" style="margin-bottom:24px">Online ordering is paused right now. Please order at the counter.</p>
   <form id="checkout" class="split" style="align-items:start">
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="form">
       <fieldset><legend>How would you like it?</legend><div class="chips">
         <label class="chip" style="margin:0"><input type="radio" name="type" value="Pickup" checked> Pickup</label>
@@ -172,7 +173,7 @@ PAGES["order.html"] = (f"Order ahead · {NAME}", "Order coffee and food ahead fo
       <div class="two"><div><label for="co-name">Name</label><input id="co-name" name="name" required autocomplete="name"></div><div><label for="co-phone">Phone</label><input id="co-phone" name="phone" type="tel" required autocomplete="tel"></div></div>
       <div><label for="co-email">Email, for your receipt and points</label><input id="co-email" name="email" type="email" autocomplete="email"></div>
       <div><label for="co-notes">Notes for the barista</label><textarea id="co-notes" name="notes" placeholder="Allergies, extra hot, no lid…" style="min-height:90px"></textarea></div>
-      <p class="muted" style="font-size:13px">You pay at pickup. Card and mobile payments can be switched on in the staff dashboard once a payment provider is connected.</p>
+      <p class="muted" style="font-size:13px">You pay when you collect, by card or cash. We’ll have it ready at the time you choose.</p>
     </div>
     <div class="card" style="position:sticky;top:110px">
       <h3>Your order</h3>
@@ -246,6 +247,7 @@ PAGES["events.html"] = (f"Events & catering · {NAME}", "Coffee classes, private
 <section class="rule section" id="book"><div class="wrap split" style="align-items:start">
   <div class="stack"><p class="eyebrow">Book</p><h2>Reserve a table, an event or catering.</h2><p class="lead">Tell us what you need. We reply within one working day.</p>{pic('barista','round alt1','Our team','aspect-ratio:4/3;margin-top:32px')}</div>
   <form class="form card" data-save="bookings" data-thanks="Request sent. We’ll confirm soon.">
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div><label for="book-what">What would you like?</label><select id="book-what" name="what"></select></div>
     <div class="two"><div><label for="b-date">Date</label><input id="b-date" name="date" type="date" required></div><div><label for="b-time">Time</label><input id="b-time" name="time" type="time" required></div></div>
     <div class="two"><div><label for="b-people">People</label><input id="b-people" name="people" type="number" min="1" value="2" required></div><div><label for="b-phone">Phone</label><input id="b-phone" name="phone" type="tel" required></div></div>
@@ -268,6 +270,7 @@ PAGES["contact.html"] = (f"Contact · {NAME}", "Questions, feedback or press. Ca
     <p class="muted"><span data-set="address">[STREET ADDRESS]</span>, <span data-set="city">[CITY]</span></p>
   </div>
   <form class="form card" data-save="messages" data-thanks="Message sent">
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="two"><div><label for="c-name">Name</label><input id="c-name" name="name" required autocomplete="name"></div><div><label for="c-email">Email</label><input id="c-email" name="email" type="email" required autocomplete="email"></div></div>
     <div><label for="c-topic">Topic</label><select id="c-topic" name="topic"><option>General question</option><option>Feedback</option><option>An order</option><option>Events &amp; catering</option><option>Press &amp; partnerships</option></select></div>
     <div><label for="c-msg">Message</label><textarea id="c-msg" name="message" required></textarea></div>
@@ -283,10 +286,14 @@ PAGES["account.html"] = (f"Account & rewards · {NAME}", "Sign in to see your or
   <div id="signin" class="split" style="align-items:start">
     <div class="stack"><p class="lead">Earn 10 points for every {"$"}1. Every 500 points is a free drink. Your order history lets you reorder in one tap.</p>{pic('latte','arch','Latte','aspect-ratio:4/5;max-width:360px;margin-top:32px')}</div>
     <form class="form card" id="signin-form">
-      <h3>Sign in or join</h3>
+      <h3 id="signin-title">Sign in</h3>
+      <div data-join hidden><label for="s-name">Name</label><input id="s-name" name="name" autocomplete="name"></div>
       <div><label for="s-email">Email</label><input id="s-email" name="email" type="email" required autocomplete="email"></div>
-      <button class="btn primary" type="submit">Continue</button>
-      <p class="muted" style="font-size:13px">We’ll send a one-time sign-in link when the site goes live. For now this signs you in on this device.</p>
+      <div data-join hidden><label for="s-phone">Phone (optional)</label><input id="s-phone" name="phone" type="tel" autocomplete="tel"></div>
+      <div><label for="s-pass">Password</label><input id="s-pass" name="password" type="password" required minlength="8" autocomplete="current-password"></div>
+      <button class="btn primary" id="signin-go" type="submit">Sign in</button>
+      <button class="link" id="signin-switch" type="button" style="background:none;border:0;padding:0;cursor:pointer;text-align:left">New here? Create an account</button>
+      <p class="muted" style="font-size:13px">Orders you place while signed in earn points and show up in your history.</p>
     </form>
   </div>
   <div id="account" hidden>
@@ -331,6 +338,7 @@ PAGES["careers.html"] = (f"Careers · {NAME}", "Join the team behind the bar or 
 <section style="padding-bottom:120px"><div class="wrap split" style="align-items:start">
   <div>{''.join(f'<div style="padding:24px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px"><div><h3>{t}</h3><p class="muted" style="font-size:14px;margin-top:4px">{d}</p></div><span class="eyebrow">{k}</span></div>' for t, d, k in [('Barista', 'Espresso bar, customer service, opening or closing shifts.', 'Part-time'), ('Kitchen assistant', 'Morning bake and brunch prep.', 'Full-time')])}</div>
   <form class="form card" data-save="messages" data-kind="Job application" data-thanks="Application sent">
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <h3>Apply</h3>
     <div class="two"><div><label for="j-name">Name</label><input id="j-name" name="name" required></div><div><label for="j-email">Email</label><input id="j-email" name="email" type="email" required></div></div>
     <div><label for="j-role">Role</label><select id="j-role" name="topic"><option>Barista</option><option>Kitchen assistant</option><option>Something else</option></select></div>
@@ -365,5 +373,5 @@ PAGES["404.html"] = (f"Page not found · {NAME}", "This page doesn’t exist.", 
 """)
 
 for file, (title, desc, page, body) in PAGES.items():
-    (ROOT / file).write_text(layout(file, title, desc, body, page), encoding="utf-8")
+    (ROOT / "public" / file).write_text(layout(file, title, desc, body, page), encoding="utf-8")
 print("built", len(PAGES), "pages")

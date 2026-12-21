@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account & rewards · Paradice Café</title>
+<meta name="description" content="Sign in to see your orders, reorder in one tap and collect points.">
+<meta property="og:title" content="Account & rewards · Paradice Café"><meta property="og:description" content="Sign in to see your orders, reorder in one tap and collect points."><meta property="og:image" content="assets/img/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231F1915'/%3E%3Cpath d='M16 23c-5-3.4-6-7.6-3.6-9.4 1.7-1.3 3.4-.3 3.6 1.5.2-1.8 1.9-2.8 3.6-1.5 2.4 1.8 1.4 6-3.6 9.4z' fill='%23F3E3CC'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="account">
+<a class="skip" href="#main">Skip to content</a>
+<div class="announce"><span class="dot"></span><span data-status>Open now</span> · <span data-set="announcement">Order ahead and skip the line</span></div>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" data-set="name">Paradice Café</a>
+    <nav class="nav" aria-label="Main"><a href="menu.html">Menu</a><a href="order.html">Order</a><a href="visit.html">Visit</a><a href="story.html">Our story</a><a href="events.html">Events</a><a href="contact.html">Contact</a></nav>
+    <div class="header-actions">
+      <a class="btn small order-cta" href="order.html">Order ahead</a>
+      <a class="cart-btn" href="account.html" aria-label="Your account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+      <button class="cart-btn" type="button" aria-label="Open your order"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count">0</span></button>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile"><a href="menu.html">Menu</a><a href="order.html">Order</a><a href="visit.html">Visit</a><a href="story.html">Our story</a><a href="events.html">Events</a><a href="contact.html">Contact</a><a href="account.html">Account</a></nav>
+</header>
+<main id="main">
+
+<section class="page-hero"><div class="wrap"><p class="eyebrow">Rewards</p><h1 style="margin-top:20px">Your <em class="accent">usual,</em> faster.</h1></div></section>
+<section style="padding-bottom:120px"><div class="wrap">
+  <div id="signin" class="split" style="align-items:start">
+    <div class="stack"><p class="lead">Earn 10 points for every $1. Every 500 points is a free drink. Your order history lets you reorder in one tap.</p><div class="pic arch" role="img" aria-label="Latte" style="background-image:url('assets/img/latte.jpg');aspect-ratio:4/5;max-width:360px;margin-top:32px"></div></div>
+    <form class="form card" id="signin-form">
+      <h3 id="signin-title">Sign in</h3>
+      <div data-join hidden><label for="s-name">Name</label><input id="s-name" name="name" autocomplete="name"></div>
+      <div><label for="s-email">Email</label><input id="s-email" name="email" type="email" required autocomplete="email"></div>
+      <div data-join hidden><label for="s-phone">Phone (optional)</label><input id="s-phone" name="phone" type="tel" autocomplete="tel"></div>
+      <div><label for="s-pass">Password</label><input id="s-pass" name="password" type="password" required minlength="8" autocomplete="current-password"></div>
+      <button class="btn primary" id="signin-go" type="submit">Sign in</button>
+      <button class="link" id="signin-switch" type="button" style="background:none;border:0;padding:0;cursor:pointer;text-align:left">New here? Create an account</button>
+      <p class="muted" style="font-size:13px">Orders you place while signed in earn points and show up in your history.</p>
+    </form>
+  </div>
+  <div id="account" hidden>
+    <div class="split" style="align-items:start">
+      <div class="card">
+        <p class="eyebrow">Signed in as <span id="acc-email"></span></p>
+        <p style="font-family:var(--serif);font-size:72px;line-height:1;margin-top:20px"><span id="acc-points">0</span> <span style="font-size:24px" class="muted">points</span></p>
+        <div style="height:6px;border-radius:3px;background:var(--line);margin-top:24px"><div id="acc-bar" style="height:100%;border-radius:3px;background:var(--accent);width:0"></div></div>
+        <p class="muted" style="margin-top:12px"><span id="acc-next">500</span> points to your next free drink</p>
+        <button class="btn small" id="signout" type="button" style="margin-top:28px">Sign out</button>
+      </div>
+      <div><h3>Your orders</h3><div id="acc-orders" style="margin-top:8px"></div></div>
+    </div>
+  </div>
+</div></section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><a class="brand" href="index.html" data-set="name">Paradice Café</a><p class="muted" style="margin-top:12px;max-width:320px" data-set="tagline">Specialty coffee, fresh bakes and a warm place to land.</p></div>
+      <div><h4>Visit</h4><ul><li><a href="menu.html">Menu</a></li><li><a href="order.html">Order online</a></li><li><a href="visit.html">Hours &amp; location</a></li><li><a href="account.html">Rewards</a></li></ul></div>
+      <div><h4>Cafe</h4><ul><li><a href="story.html">Our story</a></li><li><a href="events.html">Events &amp; catering</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="careers.html">Careers</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="contact.html">Contact</a></li><li><a href="faq.html">FAQ</a></li><li><a href="legal.html#allergens">Allergens</a></li><li><a href="legal.html">Privacy &amp; terms</a></li></ul></div>
+    </div>
+    <div class="foot-bottom"><span>© 2026 <span data-set="name">Paradice Café</span> · <span data-set="address">[STREET ADDRESS]</span>, <span data-set="city">[CITY]</span></span><span><a href="#" data-ig>Instagram</a> · <a href="admin/index.html">Staff login</a></span></div>
+  </div>
+</footer>
+<div class="drawer-bg" data-close-drawer></div>
+<aside class="drawer" aria-label="Your order">
+  <header><h3>Your order</h3><button class="x" type="button" data-close-drawer aria-label="Close">×</button></header>
+  <div class="items" id="drawer-items"></div>
+  <footer><div class="totals"><div class="grand" style="border:0;margin:0;padding:0 0 16px"><span>Subtotal</span><span id="drawer-total"></span></div></div><a class="btn primary block" id="drawer-checkout" href="order.html">Checkout</a></footer>
+</aside>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
